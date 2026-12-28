@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/logo-streetvault.png';
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,7 +33,11 @@ export default function Login() {
       <form onSubmit={handleSubmit} style={{
         background: '#fff', padding: 32, borderRadius: 12, width: 360,
       }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 4 }}>STREETVAULT</h1>
+        <img
+          src={logo}
+          alt="STREETVAULT"
+          style={{ height: 40, marginBottom: 4, display: 'block' }}
+        />
         <p style={{ color: '#777', fontSize: 13, marginBottom: 24 }}>Admin Dashboard</p>
 
         {error && (

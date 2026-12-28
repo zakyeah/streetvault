@@ -27,7 +27,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('STREETVAULT'),
+        title: Image.asset(
+          'assets/images/logo-streetvault.png',
+          height: 28,
+          fit: BoxFit.contain,
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:streetvault_mobile/core/theme/app_theme.dart';
 import 'package:streetvault_mobile/providers/auth_provider.dart';
-import 'package:streetvault_mobile/screens/auth/login_screen.dart';
+import 'package:streetvault_mobile/screens/auth/auth_screen.dart';
 import 'package:streetvault_mobile/screens/orders/orders_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -56,7 +56,7 @@ class ProfileScreen extends StatelessWidget {
               if (!context.mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
+                MaterialPageRoute(builder: (_) => const AuthScreen()),
                 (_) => false,
               );
             },

@@ -1,5 +1,6 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/logo-streetvault.png';
 
 const menu = [
   { to: '/', label: 'Dashboard' },
@@ -26,8 +27,12 @@ export default function AdminLayout() {
         width: 240, background: '#111111', color: '#fff',
         padding: '24px 16px', display: 'flex', flexDirection: 'column',
       }}>
-        <div style={{ fontWeight: 800, fontSize: 20, letterSpacing: 2, marginBottom: 32 }}>
-          STREETVAULT
+        <div style={{ marginBottom: 32 }}>
+          <img
+            src={logo}
+            alt="STREETVAULT"
+            style={{ height: 28, maxWidth: '100%', display: 'block' }}
+          />
         </div>
         <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {menu.map((m) => (
