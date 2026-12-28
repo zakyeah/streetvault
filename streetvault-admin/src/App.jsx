@@ -7,14 +7,11 @@ import Dashboard from './pages/Dashboard';
 import CategoryList from './pages/Categories/CategoryList';
 import ProductList from './pages/Products/ProductList';
 import ProductForm from './pages/Products/ProductForm';
-
-// Placeholder — akan diisi di langkah berikutnya
-const Placeholder = ({ title }) => (
-  <div>
-    <h1 style={{ fontSize: 24, fontWeight: 800 }}>{title}</h1>
-    <p style={{ color: '#777' }}>Halaman ini akan dibuat di langkah berikutnya.</p>
-  </div>
-);
+import OrderList from './pages/Orders/OrderList';
+import OrderDetail from './pages/Orders/OrderDetail';
+import PaymentList from './pages/Payments/PaymentList';
+import CustomerList from './pages/Customers/CustomerList';
+import Reports from './pages/Reports';
 
 export default function App() {
   return (
@@ -35,10 +32,11 @@ export default function App() {
             <Route path="products/new" element={<ProductForm />} />
             <Route path="products/:id/edit" element={<ProductForm />} />
             <Route path="categories" element={<CategoryList />} />
-            <Route path="orders" element={<Placeholder title="Orders" />} />
-            <Route path="payments" element={<Placeholder title="Payments" />} />
-            <Route path="customers" element={<Placeholder title="Customers" />} />
-            <Route path="reports" element={<Placeholder title="Reports" />} />
+            <Route path="orders" element={<OrderList />} />
+            <Route path="orders/:id" element={<OrderDetail />} />
+            <Route path="payments" element={<PaymentList />} />
+            <Route path="customers" element={<CustomerList />} />
+            <Route path="reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

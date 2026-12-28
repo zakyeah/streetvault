@@ -62,7 +62,8 @@ class OrderController extends Controller
         }
 
         try {
-            $order = DB::transaction(function () use ($userId, $address, $items, $request) {
+            // PENTING: $cart harus masuk ke use(...) karena dipakai di dalam closure
+            $order = DB::transaction(function () use ($userId, $address, $items, $request, $cart) {
                 $subtotal = 0;
                 $orderItemsData = [];
 
@@ -88,15 +89,15 @@ class OrderController extends Controller
                     $subtotal += $lineSubtotal;
 
                     $orderItemsData[] = [
-                        'variant_id'       => $variant->id,
-                        'product_name'     => $product->name,
-                        'product_size'     => $variant->size,
-                        'product_color'    => $variant->color,
-                        'product_condition'=> $product->condition_type,
-                        'condition_grade'  => $product->condition_grade,
-                        'unit_price'       => $unitPrice,
-                        'quantity'         => $item->quantity,
-                        'subtotal'         => $lineSubtotal,
+                        'variant_id'        => $variant->id,
+                        'product_name'      => $product->name,
+                        'product_size'      => $variant->size,
+                        'product_color'     => $variant->color,
+                        'product_condition' => $product->condition_type,
+                        'condition_grade'   => $product->condition_grade,
+                        'unit_price'        => $unitPrice,
+                        'quantity'          => $item->quantity,
+                        'subtotal'          => $lineSubtotal,
                     ];
 
                     // Kurangi stok
@@ -107,21 +108,21 @@ class OrderController extends Controller
                 $total = $subtotal + $shippingCost;
 
                 $order = Order::create([
-                    'order_code'          => 'SV-' . date('Ymd') . '-' . strtoupper(Str::random(4)),
-                    'user_id'             => $userId,
-                    'address_id'          => $address->id,
-                    'recipient_name'      => $address->recipient_name,
-                    'recipient_phone'     => $address->phone,
-                    'shipping_address'    => $address->full_address,
-                    'shipping_city'       => $address->city,
-                    'shipping_province'   => $address->province,
-                    'shipping_postal_code'=> $address->postal_code,
-                    'subtotal'            => $subtotal,
-                    'shipping_cost'       => $shippingCost,
-                    'total_amount'        => $total,
-                    'order_status'        => 'pending',
-                    'payment_status'      => 'unpaid',
-                    'notes'               => $request->notes,
+                    'order_code'           => 'SV-' . date('Ymd') . '-' . strtoupper(Str::random(4)),
+                    'user_id'              => $userId,
+                    'address_id'           => $address->id,
+                    'recipient_name'       => $address->recipient_name,
+                    'recipient_phone'      => $address->phone,
+                    'shipping_address'     => $address->full_address,
+                    'shipping_city'        => $address->city,
+                    'shipping_province'    => $address->province,
+                    'shipping_postal_code' => $address->postal_code,
+                    'subtotal'             => $subtotal,
+                    'shipping_cost'        => $shippingCost,
+                    'total_amount'         => $total,
+                    'order_status'         => 'pending',
+                    'payment_status'       => 'unpaid',
+                    'notes'                => $request->notes,
                 ]);
 
                 foreach ($orderItemsData as $data) {
