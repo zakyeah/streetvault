@@ -12,15 +12,37 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fade;
+
   bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
+
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _fade = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeInOut,
+    );
+
+    _fadeController.forward();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _start();
     });
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
   }
 
   Future<void> _start() async {
@@ -33,7 +55,6 @@ class _SplashScreenState extends State<SplashScreen> {
       // abaikan error, anggap belum login
     }
 
-    // Pastikan splash tampil minimal 2.5 detik sejak frame pertama
     const minDuration = Duration(milliseconds: 2500);
     final elapsed = DateTime.now().difference(startedAt);
     if (elapsed < minDuration) {
@@ -55,24 +76,28 @@ class _SplashScreenState extends State<SplashScreen> {
             parent: animation,
             curve: Curves.easeInOutCubic,
           );
-          final screenHeight = MediaQuery.of(context).size.height;
 
-          return AnimatedBuilder(
-            animation: curved,
-            builder: (context, _) {
-              final t = curved.value;
+          final scale = Tween<double>(begin: 1.0, end: 1.6).animate(curved);
+          final splashFade = Tween<double>(begin: 1.0, end: 0.0).animate(curved);
+          final childFade = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
 
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  child,
-                  Transform.translate(
-                    offset: Offset(0, -t * screenHeight),
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // Halaman tujuan
+              FadeTransition(opacity: childFade, child: child),
+
+              // Splash di atas — IgnorePointer agar tidak menangkap tap
+              IgnorePointer(
+                child: FadeTransition(
+                  opacity: splashFade,
+                  child: ScaleTransition(
+                    scale: scale,
                     child: const _SplashCurtain(),
                   ),
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -81,7 +106,25 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const _SplashCurtain();
+    return Scaffold(
+      backgroundColor: AppTheme.black,
+      body: Center(
+        child: FadeTransition(
+          opacity: _fade,
+          child: Image.asset(
+            'assets/images/logo-streetvault2.png',
+            width: 200,
+            height: 200,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.local_mall,
+              color: Colors.white,
+              size: 96,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -93,32 +136,16 @@ class _SplashCurtain extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.black,
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/logo-streetvault.png',
-              width: 200,
-              height: 200,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.local_mall,
-                color: Colors.white,
-                size: 96,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Own Your Style. Find Your Identity.',
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.7),
-                fontSize: 12,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 32),
-            const CircularProgressIndicator(color: Colors.white),
-          ],
+        child: Image.asset(
+          'assets/images/logo-streetvault2.png',
+          width: 200,
+          height: 200,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(
+            Icons.local_mall,
+            color: Colors.white,
+            size: 96,
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:streetvault_mobile/core/theme/app_theme.dart';
 import 'package:streetvault_mobile/providers/product_provider.dart';
@@ -21,6 +22,25 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  String _categoryIconAsset(String slug) {
+    switch (slug) {
+      case 't-shirts':
+        return 'assets/icons/tshirt.svg';
+      case 'hoodies':
+        return 'assets/icons/hoodie.svg';
+      case 'jackets':
+        return 'assets/icons/jacket.svg';
+      case 'pants':
+        return 'assets/icons/pants.svg';
+      case 'accessories':
+        return 'assets/icons/accessories.svg';
+      case 'vintage-thrift':
+        return 'assets/icons/vintage.svg';
+      default:
+        return 'assets/icons/tshirt.svg';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pp = context.watch<ProductProvider>();
@@ -28,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Image.asset(
-          'assets/images/logo-streetvault.png',
+          'assets/images/logo-streetvault4.png',
           height: 28,
           fit: BoxFit.contain,
         ),
@@ -89,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Kategori — horizontal scroll, tidak terpotong
+                  // Kategori — SVG ikon dalam lingkaran + nama di bawah
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
                     child: Text('Kategori',
@@ -97,12 +117,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 40,
+                    height: 96,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: pp.categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, __) => const SizedBox(width: 16),
                       itemBuilder: (_, i) {
                         final c = pp.categories[i];
                         return GestureDetector(
@@ -115,19 +135,46 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             );
                           },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: AppTheme.lightGrey,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              c.name,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          child: SizedBox(
+                            width: 72,
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 56,
+                                  height: 56,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppTheme.lightGrey,
+                                    border: Border.all(
+                                      color: const Color(0xFFE0E0E0),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: SvgPicture.asset(
+                                    _categoryIconAsset(c.slug),
+                                    width: 28,
+                                    height: 28,
+                                    colorFilter: const ColorFilter.mode(
+                                      AppTheme.black,
+                                      BlendMode.srcIn,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  c.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.black,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         );
