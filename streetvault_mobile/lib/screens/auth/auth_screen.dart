@@ -103,9 +103,11 @@ class _AuthScreenState extends State<AuthScreen>
           .read<AuthProvider>()
           .login(_loginEmail.text, _loginPassword.text);
       if (!mounted) return;
-      Navigator.pushReplacement(
+      // Hapus SEMUA route sebelumnya → MainNavigation jadi route tunggal
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const MainNavigation()),
+        (_) => false,
       );
     } catch (e) {
       setState(() => _error = e.toString());

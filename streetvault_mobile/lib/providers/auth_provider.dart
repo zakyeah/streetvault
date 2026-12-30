@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:streetvault_mobile/core/constants/api_constants.dart';
+import 'package:streetvault_mobile/core/services/api_client.dart';
 import 'package:streetvault_mobile/core/services/auth_service.dart';
 import 'package:streetvault_mobile/models/user.dart';
 
@@ -44,6 +46,16 @@ class AuthProvider extends ChangeNotifier {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  /// Update profil (name, email) — tanpa phone
+  Future<void> updateProfile({String? name, String? email}) async {
+    final res = await ApiClient.put(ApiConstants.profile, {
+      'name': name,
+      'email': email,
+    });
+    _user = User.fromJson(res['data']);
+    notifyListeners();
   }
 
   Future<void> logout() async {
