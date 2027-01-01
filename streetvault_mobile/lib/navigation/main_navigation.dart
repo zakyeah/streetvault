@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:streetvault_mobile/providers/navigation_provider.dart';
 import 'package:streetvault_mobile/screens/home/home_screen.dart';
 import 'package:streetvault_mobile/screens/explore/explore_screen.dart';
 import 'package:streetvault_mobile/screens/wishlist/wishlist_screen.dart';
@@ -13,21 +15,25 @@ class MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int _index = 0;
-
-  final _pages = const [
-    HomeScreen(),
-    ExploreScreen(),
-    WishlistScreen(),
-    CartScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final nav = context.watch<NavigationProvider>();
+    final index = nav.tabIndex;
+
+    final pages = [
+      const HomeScreen(),
+      ExploreScreen(initialCategory: nav.exploreCategory),
+      const WishlistScreen(),
+      const CartScreen(),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
-      extendBody: true, // agar body bisa berada di belakang bottom nav
-      body: _pages[_index],
+      extendBody: true,
+      body: IndexedStack(
+        index: index,
+        children: pages,
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -46,8 +52,10 @@ class _MainNavigationState extends State<MainNavigation> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: BottomNavigationBar(
-                currentIndex: _index,
-                onTap: (i) => setState(() => _index = i),
+                currentIndex: index,
+                onTap: (i) {
+                  context.read<NavigationProvider>().setTab(i);
+                },
                 type: BottomNavigationBarType.fixed,
                 backgroundColor: Colors.white,
                 elevation: 0,

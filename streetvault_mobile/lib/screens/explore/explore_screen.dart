@@ -7,6 +7,7 @@ import 'package:streetvault_mobile/models/product.dart';
 import 'package:streetvault_mobile/providers/product_provider.dart';
 import 'package:streetvault_mobile/screens/product/product_detail_screen.dart';
 import 'package:streetvault_mobile/widgets/product_card.dart';
+import 'package:streetvault_mobile/widgets/skeleton.dart';
 
 class ExploreScreen extends StatefulWidget {
   final String? initialCategory;
@@ -29,6 +30,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
   List<String> _recent = [];
   bool _loadingSuggestions = false;
   bool _showPanel = false;
+  bool _showFilterPanel = false;
+
+  String? _draftCategory;
+  String? _draftType;
+  String _draftSort = 'latest';
 
   @override
   void initState() {
@@ -51,6 +57,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
       }
       _apply();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant ExploreScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialCategory != oldWidget.initialCategory &&
+        widget.initialCategory != null) {
+      setState(() => _category = widget.initialCategory);
+      _apply();
+    }
   }
 
   Future<void> _loadRecent() async {
@@ -133,170 +149,37 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  void _openFilterSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final pp = context.watch<ProductProvider>();
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Filter',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 16),
-                  const Text('Kategori',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: _category,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      hintText: 'Semua Kategori',
-                      filled: true,
-                      fillColor: const Color(0xFFF2F2F2),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                    ),
-                    items: [
-                      const DropdownMenuItem<String>(
-                        value: null,
-                        child: Text('Semua Kategori'),
-                      ),
-                      ...pp.categories.map((c) => DropdownMenuItem<String>(
-                            value: c.slug,
-                            child: Text(c.name),
-                          )),
-                    ],
-                    onChanged: (v) => setSheetState(() => _category = v),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Tipe',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: _type,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      hintText: 'Semua',
-                      filled: true,
-                      fillColor: const Color(0xFFF2F2F2),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: null, child: Text('Semua')),
-                      DropdownMenuItem(value: 'NEW', child: Text('NEW')),
-                      DropdownMenuItem(value: 'THRIFT', child: Text('THRIFT')),
-                    ],
-                    onChanged: (v) => setSheetState(() => _type = v),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Urutkan',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: _sort,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: const Color(0xFFF2F2F2),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'latest', child: Text('Terbaru')),
-                      DropdownMenuItem(value: 'price_asc', child: Text('Harga ↑')),
-                      DropdownMenuItem(value: 'price_desc', child: Text('Harga ↓')),
-                    ],
-                    onChanged: (v) =>
-                        setSheetState(() => _sort = v ?? 'latest'),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            setSheetState(() {
-                              _category = null;
-                              _type = null;
-                              _sort = 'latest';
-                            });
-                          },
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                          ),
-                          child: const Text('Reset'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            _apply();
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF111111),
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                          ),
-                          child: const Text('Terapkan'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+  void _openFilterPanel() {
+    setState(() {
+      _draftCategory = _category;
+      _draftType = _type;
+      _draftSort = _sort;
+      _showFilterPanel = true;
+      _showPanel = false;
+      _focusNode.unfocus();
+    });
+  }
+
+  void _closeFilterPanel() {
+    setState(() => _showFilterPanel = false);
+  }
+
+  void _applyFilterFromPanel() {
+    setState(() {
+      _category = _draftCategory;
+      _type = _draftType;
+      _sort = _draftSort;
+      _showFilterPanel = false;
+    });
+    _apply();
+  }
+
+  void _resetFilterFromPanel() {
+    setState(() {
+      _draftCategory = null;
+      _draftType = null;
+      _draftSort = 'latest';
+    });
   }
 
   @override
@@ -306,6 +189,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _search.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  Widget _buildGridSkeleton() {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.52,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 16,
+      ),
+      itemCount: 6,
+      itemBuilder: (_, i) => StaggeredItem(
+        index: i,
+        child: const ProductCardSkeleton(),
+      ),
+    );
   }
 
   @override
@@ -321,10 +221,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
         bottom: false,
         child: Stack(
           children: [
-            // ===== Header + konten =====
+            // ===== Konten utama =====
             Column(
               children: [
-                // ===== HEADER: putih, rounded bawah, shadow =====
+                // ===== Header =====
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -352,7 +252,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ),
                           child: Row(
                             children: [
-                              // Lingkaran hitam + ikon search
                               Container(
                                 width: 56,
                                 height: 56,
@@ -404,12 +303,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ),
                       const SizedBox(width: 10),
                       GestureDetector(
-                        onTap: _openFilterSheet,
+                        onTap: _openFilterPanel,
                         child: Container(
                           width: 56,
                           height: 56,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF4F7FB),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFF4F7FB),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -426,33 +325,36 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
                 // ===== Grid produk =====
                 Expanded(
-                  child: pp.loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : pp.products.isEmpty
-                          ? const Center(child: Text('Tidak ada produk'))
-                          : GridView.builder(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 0.62,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 16,
-                              ),
-                              itemCount: pp.products.length,
-                              itemBuilder: (_, i) =>
-                                  ProductCard(product: pp.products[i]),
+                  child: FadeInSwitcher(
+                    loading: pp.loading,
+                    skeleton: _buildGridSkeleton(),
+                    child: pp.products.isEmpty
+                        ? const Center(child: Text('Tidak ada produk'))
+                        : GridView.builder(
+                            padding:
+                                const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 0.52,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 16,
                             ),
+                            itemCount: pp.products.length,
+                            itemBuilder: (_, i) =>
+                                ProductCard(product: pp.products[i]),
+                          ),
+                  ),
                 ),
               ],
             ),
 
-            // ===== Panel suggestion overlay, diturunkan sedikit =====
+            // ===== Panel suggestion =====
             if (_showPanel)
               Positioned(
                 left: 16,
                 right: 16,
-                top: 96, // turun dari 72 → 96 agar tidak mepet search
+                top: 96,
                 child: Container(
                   constraints: const BoxConstraints(maxHeight: 420),
                   decoration: BoxDecoration(
@@ -470,7 +372,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     shrinkWrap: true,
                     padding: const EdgeInsets.all(16),
                     children: [
-                      // Recent searches
                       if (_recent.isNotEmpty && query.isEmpty) ...[
                         Row(
                           children: [
@@ -507,8 +408,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             )),
                         const Divider(height: 24),
                       ],
-
-                      // Popular searches
                       if (query.isEmpty && popular.isNotEmpty) ...[
                         const Text('Popular Searches',
                             style: TextStyle(
@@ -526,8 +425,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                         const SizedBox(height: 16),
                       ],
-
-                      // Brand suggestions
                       if (query.isNotEmpty && brandSuggestions.isNotEmpty) ...[
                         const Text('Merek',
                             style: TextStyle(
@@ -545,8 +442,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                         const SizedBox(height: 12),
                       ],
-
-                      // Product suggestions
                       if (query.isNotEmpty) ...[
                         const Text('Produk',
                             style: TextStyle(
@@ -615,6 +510,187 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ),
               ),
+
+            // ===== Panel filter =====
+            if (_showFilterPanel) ...[
+              Positioned.fill(
+                bottom: 84,
+                child: GestureDetector(
+                  onTap: _closeFilterPanel,
+                  child: Container(
+                    color: Colors.black.withOpacity(0.35),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Container(color: Colors.transparent),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  height: 400,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(28),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 84,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(28),
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text('Filter',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 14),
+                      const Text('Kategori',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        value: _draftCategory,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          hintText: 'Semua Kategori',
+                          filled: true,
+                          fillColor: const Color(0xFFF2F2F2),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                        ),
+                        items: [
+                          const DropdownMenuItem<String>(
+                            value: null,
+                            child: Text('Semua Kategori'),
+                          ),
+                          ...pp.categories.map((c) => DropdownMenuItem<String>(
+                                value: c.slug,
+                                child: Text(c.name),
+                              )),
+                        ],
+                        onChanged: (v) => setState(() => _draftCategory = v),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text('Tipe',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        value: _draftType,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          hintText: 'Semua',
+                          filled: true,
+                          fillColor: const Color(0xFFF2F2F2),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: null, child: Text('Semua')),
+                          DropdownMenuItem(value: 'NEW', child: Text('NEW')),
+                          DropdownMenuItem(value: 'THRIFT', child: Text('THRIFT')),
+                        ],
+                        onChanged: (v) => setState(() => _draftType = v),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text('Urutkan',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        value: _draftSort,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: const Color(0xFFF2F2F2),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'latest', child: Text('Terbaru')),
+                          DropdownMenuItem(value: 'price_asc', child: Text('Harga ↑')),
+                          DropdownMenuItem(value: 'price_desc', child: Text('Harga ↓')),
+                        ],
+                        onChanged: (v) =>
+                            setState(() => _draftSort = v ?? 'latest'),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _resetFilterFromPanel,
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(double.infinity, 46),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(23),
+                                ),
+                              ),
+                              child: const Text('Reset'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _applyFilterFromPanel,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF111111),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(double.infinity, 46),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(23),
+                                ),
+                              ),
+                              child: const Text('Terapkan'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

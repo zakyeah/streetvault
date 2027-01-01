@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:streetvault_mobile/core/constants/api_constants.dart';
 import 'package:streetvault_mobile/models/product.dart';
 import 'package:streetvault_mobile/screens/product/product_detail_screen.dart';
 import 'package:streetvault_mobile/widgets/badge.dart';
@@ -28,9 +27,10 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AspectRatio(
-            aspectRatio: 3 / 4,
+          // Gambar mengisi sisa ruang (fleksibel)
+          Expanded(
             child: Container(
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: const Color(0xFFF5F5F5),
                 borderRadius: BorderRadius.circular(8),
@@ -43,24 +43,45 @@ class ProductCard extends StatelessWidget {
                       placeholder: (_, __) => const Center(
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                      errorWidget: (_, __, ___) => const Icon(Icons.image_not_supported),
+                      errorWidget: (_, __, ___) =>
+                          const Icon(Icons.image_not_supported),
                     )
                   : const Icon(Icons.image, color: Colors.grey),
             ),
           ),
-          const SizedBox(height: 8),
-          ConditionBadge(type: product.conditionType),
           const SizedBox(height: 4),
-          Text(
-            product.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Rp ${NumberFormat('#,##0', 'id_ID').format(product.price)}',
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+
+          // Area teks — tinggi dibatasi & kompak agar tidak overflow
+          SizedBox(
+            height: 64,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                ConditionBadge(type: product.conditionType),
+                const SizedBox(height: 2),
+                Text(
+                  product.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Rp ${NumberFormat('#,##0', 'id_ID').format(product.price)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

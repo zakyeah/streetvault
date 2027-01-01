@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:streetvault_mobile/core/theme/app_theme.dart';
+import 'package:streetvault_mobile/providers/navigation_provider.dart';
 import 'package:streetvault_mobile/providers/product_provider.dart';
-import 'package:streetvault_mobile/screens/explore/explore_screen.dart';
 import 'package:streetvault_mobile/widgets/product_card.dart';
+import 'package:streetvault_mobile/widgets/skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -72,6 +73,76 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Widget _buildHomeSkeleton() {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        const SizedBox(height: 16),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: ShimmerBox(
+            height: 170,
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: ShimmerBox(width: 90, height: 16),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 96,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: 5,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (_, i) => StaggeredItem(
+              index: i,
+              child: Column(
+                children: const [
+                  ShimmerBox(
+                    width: 56,
+                    height: 56,
+                    borderRadius: BorderRadius.all(Radius.circular(28)),
+                  ),
+                  SizedBox(height: 6),
+                  ShimmerBox(width: 48, height: 10),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: ShimmerBox(width: 90, height: 16),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.52,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
+            ),
+            itemCount: 4,
+            itemBuilder: (_, i) => StaggeredItem(
+              index: i,
+              child: const ProductCardSkeleton(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 100),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pp = context.watch<ProductProvider>();
@@ -108,196 +179,200 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // ===== KONTEN SCROLL =====
             Expanded(
-              child: RefreshIndicator(
-                onRefresh: () => pp.loadHome(),
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    const SizedBox(height: 16),
+              child: FadeInSwitcher(
+                loading: pp.loading,
+                skeleton: _buildHomeSkeleton(),
+                child: RefreshIndicator(
+                  onRefresh: () => pp.loadHome(),
+                  child: ListView(
+                    padding: EdgeInsets.zero,
+                    children: [
+                      const SizedBox(height: 16),
 
-                    // BANNER AUTO-SLIDE
-                    SizedBox(
-                      height: 170,
-                      child: PageView.builder(
-                        controller: _bannerController,
-                        itemCount: _banners.length,
-                        onPageChanged: (i) => setState(() => _bannerIndex = i),
-                        itemBuilder: (_, i) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-                              child: Image.asset(
-                                _banners[i],
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                errorBuilder: (_, __, ___) => Container(
-                                  color: AppTheme.black,
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.image,
-                                    color: Colors.white54,
-                                    size: 48,
+                      // BANNER AUTO-SLIDE
+                      SizedBox(
+                        height: 170,
+                        child: PageView.builder(
+                          controller: _bannerController,
+                          itemCount: _banners.length,
+                          onPageChanged: (i) =>
+                              setState(() => _bannerIndex = i),
+                          itemBuilder: (_, i) {
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18),
+                                child: Image.asset(
+                                  _banners[i],
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: AppTheme.black,
+                                    alignment: Alignment.center,
+                                    child: const Icon(
+                                      Icons.image,
+                                      color: Colors.white54,
+                                      size: 48,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        _banners.length,
-                        (i) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: _bannerIndex == i ? 18 : 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: _bannerIndex == i
-                                ? AppTheme.black
-                                : const Color(0xFFCCCCCC),
-                            borderRadius: BorderRadius.circular(4),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          _banners.length,
+                          (i) => AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: _bannerIndex == i ? 18 : 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: _bannerIndex == i
+                                  ? AppTheme.black
+                                  : const Color(0xFFCCCCCC),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
                           ),
                         ),
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    // KATEGORI
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('Kategori',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700)),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 96,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: pp.categories.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 16),
-                        itemBuilder: (_, i) {
-                          final c = pp.categories[i];
-                          return GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      ExploreScreen(initialCategory: c.slug),
-                                ),
-                              );
-                            },
-                            child: SizedBox(
-                              width: 72,
-                              child: Column(
-                                children: [
-                                  Container(
-                                    width: 56,
-                                    height: 56,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.white,
-                                      border: Border.all(
-                                        color: const Color(0xFFE0E0E0),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: SvgPicture.asset(
-                                      _categoryIconAsset(c.slug),
-                                      width: 28,
-                                      height: 28,
-                                      colorFilter: const ColorFilter.mode(
-                                        AppTheme.black,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    c.name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.black,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // FEATURED
-                    if (pp.featured.isNotEmpty) ...[
+                      // KATEGORI
                       const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('Featured',
+                        child: Text('Kategori',
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(height: 12),
                       SizedBox(
-                        height: 260,
+                        height: 96,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          itemCount: pp.featured.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) => SizedBox(
-                            width: 150,
-                            child: ProductCard(product: pp.featured[i]),
+                          itemCount: pp.categories.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 16),
+                          itemBuilder: (_, i) {
+                            final c = pp.categories[i];
+                            return GestureDetector(
+                              onTap: () {
+                                context
+                                    .read<NavigationProvider>()
+                                    .openExplore(category: c.slug);
+                              },
+                              child: SizedBox(
+                                width: 72,
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 56,
+                                      height: 56,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                        border: Border.all(
+                                          color: const Color(0xFFE0E0E0),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: SvgPicture.asset(
+                                        _categoryIconAsset(c.slug),
+                                        width: 28,
+                                        height: 28,
+                                        colorFilter: const ColorFilter.mode(
+                                          AppTheme.black,
+                                          BlendMode.srcIn,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      c.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.black,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // FEATURED
+                      if (pp.featured.isNotEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Text('Featured',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 290,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: pp.featured.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (_, i) => SizedBox(
+                              width: 150,
+                              child: ProductCard(product: pp.featured[i]),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+                        const SizedBox(height: 24),
+                      ],
 
-                    // PRODUK TERBARU
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('Produk Terbaru',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700)),
-                    ),
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.62,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 16,
+                      // PRODUK TERBARU
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text('Produk Terbaru',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 0.52,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 16,
+                          ),
+                          itemCount: pp.products.length,
+                          itemBuilder: (_, i) =>
+                              ProductCard(product: pp.products[i]),
                         ),
-                        itemCount: pp.products.length,
-                        itemBuilder: (_, i) =>
-                            ProductCard(product: pp.products[i]),
                       ),
-                    ),
 
-                    const SizedBox(height: 100),
-                  ],
+                      const SizedBox(height: 100),
+                    ],
+                  ),
                 ),
               ),
             ),

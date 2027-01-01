@@ -7,6 +7,7 @@ import 'package:streetvault_mobile/providers/cart_provider.dart';
 import 'package:streetvault_mobile/providers/product_provider.dart';
 import 'package:streetvault_mobile/providers/wishlist_provider.dart';
 import 'package:streetvault_mobile/widgets/badge.dart';
+import 'package:streetvault_mobile/widgets/top_notification.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final int productId;
@@ -39,17 +40,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  Future<void> _toggleWishlist(Product p, bool isWished) async {
+    final wl = context.read<WishlistProvider>();
+    try {
+      if (isWished) {
+        await wl.remove(p.id);
+        if (!mounted) return;
+        TopNotification.show(
+          context,
+          message: 'Dihapus dari wishlist',
+          icon: Icons.favorite_border,
+          iconColor: const Color(0xFF777777),
+        );
+      } else {
+        await wl.add(p.id);
+        if (!mounted) return;
+        TopNotification.show(
+          context,
+          message: 'Ditambahkan ke wishlist',
+          icon: Icons.favorite,
+          iconColor: Colors.red,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      TopNotification.show(
+        context,
+        message: e.toString(),
+        icon: Icons.error_outline,
+        iconColor: Colors.red,
+      );
+    }
+  }
+
   Future<void> _addToCart() async {
     if (_selectedVariant == null) return;
     try {
       await context.read<CartProvider>().addItem(_selectedVariant!.id, 1);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ditambahkan ke keranjang')),
+      TopNotification.show(
+        context,
+        message: 'Ditambahkan ke keranjang',
+        icon: Icons.shopping_bag,
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+      if (!mounted) return;
+      TopNotification.show(
+        context,
+        message: e.toString(),
+        icon: Icons.error_outline,
+        iconColor: Colors.red,
       );
     }
   }
@@ -71,14 +111,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         title: Text(p.name, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            icon: Icon(isWished ? Icons.favorite : Icons.favorite_border),
-            onPressed: () async {
-              if (isWished) {
-                await wishlist.remove(p.id);
-              } else {
-                await wishlist.add(p.id);
-              }
-            },
+            icon: Icon(
+              isWished ? Icons.favorite : Icons.favorite_border,
+              color: isWished ? Colors.red : null,
+            ),
+            onPressed: () => _toggleWishlist(p, isWished),
           ),
         ],
       ),
@@ -101,14 +138,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ConditionBadge(type: p.conditionType),
                 const SizedBox(height: 8),
                 Text(p.name,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 if (p.brand != null)
                   Text(p.brand!, style: const TextStyle(color: Colors.grey)),
                 const SizedBox(height: 12),
                 Text(
                   'Rp ${NumberFormat('#,##0', 'id_ID').format(p.price)}',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w800),
                 ),
                 if (p.conditionType == 'THRIFT' && p.conditionGrade != null) ...[
                   const SizedBox(height: 8),
@@ -116,7 +155,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   if (p.conditionNote != null)
                     Text(p.conditionNote!,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12)),
                 ],
                 const SizedBox(height: 16),
                 if (p.description != null) ...[
